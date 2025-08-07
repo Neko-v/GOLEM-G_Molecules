@@ -180,7 +180,8 @@ def run_experiment(optimizer_setup: Callable,
                                                metrics,
                                                initial_molecules)
         if pretrain_dir:
-            pretrain_agent(optimizer, objective, pretrain_dir)
+            pass  # 如果有了历史数据就把这行删掉
+            # pretrain_agent(optimizer, objective, pretrain_dir)  # 由于我暂时缺乏历史数据，所以暂时注释以保证实验能跑通
 
         found_graphs = optimizer.optimise(objective)
         history = optimizer.history
@@ -227,9 +228,9 @@ if __name__ == '__main__':
     run_experiment(molecule_search_setup,
                    adaptive_kind=MutationAgentTypeEnum.bandit,
                    max_heavy_atoms=38,
-                   trial_timeout=6,
+                   trial_timeout=6,  # 6
                    pop_size=50,
                    visualize=True,
-                   num_trials=5,
+                   num_trials=5,  # 5
                    pretrain_dir=os.path.join(project_root(), 'examples', 'molecule_search', 'histories')
                    )

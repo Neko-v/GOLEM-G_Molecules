@@ -89,28 +89,29 @@ class PopulationalOptimizer(GraphOptimizer):
     def optimise(self, objective: ObjectiveFunction) -> Sequence[Graph]:
 
         # eval_dispatcher defines how to evaluate objective on the whole population
-        evaluator = self.eval_dispatcher.dispatch(objective, self.timer)
+        evaluator = self.eval_dispatcher.dispatch(objective, self.timer)  # 1. 构造全种群评价器
 
         with self.timer, self._progressbar as pbar:
 
-            self._initial_population(evaluator)
+            self._initial_population(evaluator)  # 2. 初始化种群（调用子类的实现，比如 EvoGraphOptimizer）
 
-            while not self.stop_optimization():
+            while not self.stop_optimization():  # 3. 满足早停/超时/最大代数条件前循环
                 try:
-                    new_population = self._evolve_population(evaluator)
+                    new_population = self._evolve_population(evaluator)  # 4. 关键：进化一代（调用子类实现）
+                    # 5. 定期做结构去重，提高多样性
                     if self.gen_structural_diversity_check != -1 \
                             and self.generations.generation_num % self.gen_structural_diversity_check == 0 \
                             and self.generations.generation_num != 0:
                         new_population = self.get_structure_unique_population(new_population, evaluator)
                     pbar.update()
                 except EvaluationAttemptsError as ex:
-                    self.log.warning(f'Composition process was stopped due to: {ex}')
+                    self.log.warning(f'Composition process was stopped due to: {ex}')  # 6. 更新历史、日志，当前种群设为新一代
                     break
                 # Adding of new population to history
                 self._update_population(new_population)
         pbar.close()
-        self._update_population(self.best_individuals, 'final_choices')
-        return [ind.graph for ind in self.best_individuals]
+        self._update_population(self.best_individuals, 'final_choices')  # 7. 保存最终结果
+        return [ind.graph for ind in self.best_individuals]  # 8. 返回最优个体图结构
 
     @property
     def best_individuals(self):
